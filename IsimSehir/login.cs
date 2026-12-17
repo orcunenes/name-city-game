@@ -29,8 +29,9 @@ namespace IsimSehir
         {
             connect.connection.Open();
 
-            string sql = "select * from users where username='"+usernametxt.Text+"'";
+            string sql = "select username,password from users where username=@username";
             SQLiteCommand cmd = new SQLiteCommand(sql, connect.connection);
+            cmd.Parameters.AddWithValue("@username", usernametxt.Text);
             SQLiteDataReader reader = cmd.ExecuteReader();
             while (reader.Read())
             {
@@ -67,13 +68,21 @@ namespace IsimSehir
         {
             connect.connection.Open();
 
-            string sql = "Insert into users(username,password,onlinestatus) Values('" +registerusername.Text + "','" +registerpass.Text+"','"+"1'"+ ")"; ;
+            string sql = "insert or ignore into users(username,password,onlinestatus) values(@username,@password,'1')";
 
             SQLiteCommand cmd = new SQLiteCommand(sql, connect.connection);
-            cmd.ExecuteReader();
+            cmd.Parameters.AddWithValue("@username", registerusername.Text);
+            cmd.Parameters.AddWithValue("@password", registerpass.Text);
+            int added = cmd.ExecuteNonQuery();
             connect.connection.Close();
-            this.Hide();
-            
+            if (added == 0)
+            {
+                MessageBox.Show("This username is already taken.");
+                return;
+            }
+            // Back to the login panel. Hiding the form here left the app running with no window.
+            registerpanel.Visible = false;
+            loginpanel.Visible = true;
 
         }
     }

@@ -16,6 +16,7 @@ namespace IsimSehir
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Utils.connect.EnsureDatabase();
             Application.Run(new login());
         }
     }
